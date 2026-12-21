@@ -1383,24 +1383,25 @@ func parseColor(s string) color.Color {
 
 // RenderPreview renders a template preview with sample data
 func (r *TemplateRenderer) RenderPreview(template *TemplateData) ([]byte, error) {
+	// 预览示例数据中文化：未选物品时模板预览渲染的就是这段文案，保留英文会让中文用户误以为没汉化
 	sample := &EntityData{
 		ID:           uuid.New(),
-		Name:         "Sample Item",
-		Description:  "This is a sample item for preview",
+		Name:         "示例物品",
+		Description:  "这是用于预览的示例物品",
 		AssetID:      "000-001",
 		SerialNumber: "SN123456789",
 		ModelNumber:  "MODEL-X100",
-		Manufacturer: "Acme Corp",
-		LocationName: "Storage Room",
-		LocationPath: []string{"Building A", "Floor 2", "Storage Room"},
-		Tags:         []string{"Electronics", "Office"},
+		Manufacturer: "示例制造商",
+		LocationName: "储物间",
+		LocationPath: []string{"A栋", "2层", "储物间"},
+		Tags:         []string{"电子", "办公"},
 		CustomFields: map[string]string{
-			"color": "Blue",
-			"size":  "Medium",
+			"颜色": "蓝色",
+			"尺寸": "中号",
 		},
 		ItemCount:   1,
 		Quantity:    1,
-		Notes:       "Sample notes for preview",
+		Notes:       "示例笔记",
 		ItemURL:     "https://example.com/item/sample",
 		LocationURL: "https://example.com/location/sample",
 		AssetURL:    "https://example.com/a/000-001",
