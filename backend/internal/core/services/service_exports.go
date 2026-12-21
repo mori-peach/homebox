@@ -325,9 +325,9 @@ func (s *ExportService) IsGroupReadyForImport(ctx context.Context, gid uuid.UUID
 		return false, nil
 	}
 
-	// Entity types are lazily created with names "Item" and "Location" the
-	// first time GetDefault is called for each. Anything beyond those two
-	// implies a user-customized type.
+	// Entity types are lazily created with the i18n key names "global.item" and
+	// "global.location" the first time GetDefault is called for each. Anything
+	// beyond those two implies a user-customized type.
 	const defaultEntityTypeCount = 2
 	entityTypes, err := s.db.EntityType.Query().Where(entitytype.HasGroupWith(group.ID(gid))).Count(ctx)
 	if err != nil {

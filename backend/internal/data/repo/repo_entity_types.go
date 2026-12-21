@@ -198,9 +198,11 @@ func (r *EntityTypeRepository) GetDefault(ctx context.Context, gid uuid.UUID, is
 	if err != nil {
 		if ent.IsNotFound(err) {
 			// Create a default entity type
-			name := "Item"
+			// 命名与 merge_entities 迁移的种子一致：前端对这两个名字做 i18n，
+			// 显示为"物品/位置"；用字面 "Item"/"Location" 会导致新组类型名无法翻译
+			name := "global.item"
 			if isLocation {
-				name = "Location"
+				name = "global.location"
 			}
 			return r.Create(ctx, gid, EntityTypeCreate{
 				Name:       name,
