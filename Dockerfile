@@ -1,20 +1,24 @@
 # Node dependencies stage
-FROM mirror.gcr.io/library/node:22-alpine AS frontend-dependencies
+# 国内网络：基础镜像改走 Docker Hub 官方源，配合 daemon 加速器或直连均可
+FROM docker.io/library/node:22-alpine AS frontend-dependencies
 WORKDIR /app
 
 # Install pnpm 10 (latest stable, works reliably in Alpine)
-RUN npm install -g pnpm@10
+# 国内网络：pnpm 本体走 npmmirror
+RUN npm install -g pnpm@10 --registry=https://registry.npmmirror.com
 
 # Copy package.json and lockfile to leverage caching
 COPY frontend/package.json frontend/pnpm-lock.yaml ./
+# 国内网络：依赖下载走 npmmirror
+ENV npm_config_registry=https://registry.npmmirror.com
 RUN pnpm install --frozen-lockfile
 
 # Build Nuxt (frontend) stage
-FROM mirror.gcr.io/library/node:22-alpine AS frontend-builder
+FROM docker.io/library/node:22-alpine AS frontend-builder
 WORKDIR /app
 
 # Install pnpm 10 (latest stable)
-RUN npm install -g pnpm@10
+RUN npm install -g pnpm@10 --registry=https://registry.npmmirror.com
 
 # Copy over source files and node_modules from dependencies stage
 COPY frontend . 
@@ -22,15 +26,17 @@ COPY --from=frontend-dependencies /app/node_modules ./node_modules
 RUN pnpm build
 
 # Go dependencies stage
-FROM mirror.gcr.io/library/golang:alpine AS builder-dependencies
+FROM docker.io/library/golang:alpine AS builder-dependencies
 WORKDIR /go/src/app
 
+# 国内网络：Go 模块走 goproxy.cn
+ENV GOPROXY=https://goproxy.cn,direct
 # Copy go.mod and go.sum for better caching
 COPY ./backend/go.mod ./backend/go.sum ./
 RUN go mod download
 
 # Build API stage
-FROM mirror.gcr.io/library/golang:alpine AS builder
+FROM docker.io/library/golang:alpine AS builder
 ARG TARGETOS
 ARG TARGETARCH
 ARG BUILD_TIME
@@ -38,13 +44,17 @@ ARG COMMIT
 ARG VERSION
 
 # Install necessary build tools
-RUN apk update && \
+# 国内网络：apk 仓库换清华镜像（仅替换域名，版本路径不变）
+RUN sed -i 's|https://dl-cdn.alpinelinux.org|https://mirrors.tuna.tsinghua.edu.cn|g' /etc/apk/repositories && \
+    apk update && \
     apk upgrade && \
     apk add --no-cache git build-base gcc g++ && \
     if [ "$TARGETARCH" != "arm" ] || [ "$TARGETARCH" != "riscv64" ]; then apk --no-cache add libwebp libavif libheif libjxl; fi
 
 WORKDIR /go/src/app
 
+# 国内网络：兜底 GOPROXY，正常时命中缓存不触发下载
+ENV GOPROXY=https://goproxy.cn,direct
 # Copy Go modules (from dependencies stage) and source code
 COPY --from=builder-dependencies /go/pkg/mod /go/pkg/mod
 COPY ./backend .
@@ -66,14 +76,21 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
     fi
 
 # Production stage
-FROM mirror.gcr.io/library/alpine:latest
+FROM docker.io/library/alpine:latest
 ENV HBOX_MODE=production
 ENV HBOX_STORAGE_CONN_STRING=file:///?no_tmp_dir=true
 ENV HBOX_STORAGE_PREFIX_PATH=data
 ENV HBOX_DATABASE_SQLITE_PATH=/data/homebox.db?_pragma=busy_timeout=2000&_pragma=journal_mode=WAL&_fk=1&_time_format=sqlite
+# 服务端标签渲染使用中文字体（内置 Go 字体无中文字形），Noto Sans SC 为可变字体，默认 Regular 字重
+ENV HBOX_LABEL_MAKER_REGULAR_FONT_PATH=/app/fonts/NotoSansSC-Regular.ttf
+ENV HBOX_LABEL_MAKER_BOLD_FONT_PATH=/app/fonts/NotoSansSC-Regular.ttf
 
 # Install necessary runtime dependencies
-RUN apk --no-cache add ca-certificates wget mosquitto-clients && \
+# 国内网络：apk 换清华镜像；从 jsdelivr 下载中文字体，构建失败显式暴露而非静默缺字
+RUN sed -i 's|https://dl-cdn.alpinelinux.org|https://mirrors.tuna.tsinghua.edu.cn|g' /etc/apk/repositories && \
+    apk --no-cache add ca-certificates wget mosquitto-clients && \
+    mkdir -p /app/fonts && \
+    wget --tries=3 --timeout=30 -q -O /app/fonts/NotoSansSC-Regular.ttf "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf" && \
     if [ "$TARGETARCH" != "arm" ] || [ "$TARGETARCH" != "riscv64" ]; then apk --no-cache add libwebp libavif libheif libjxl; fi
 
 # Create application directory and copy over built Go binary
