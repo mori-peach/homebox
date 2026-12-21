@@ -16,6 +16,6 @@
 <template>
   <Button data-sidebar="trigger" :variant="props.variant ?? 'ghost'" size="icon" :class="cn('size-9 [&_svg]:size-6', props.class)" @click="toggleSidebar">
     <MdiMenu class="text-primary-foreground" />
-    <span class="sr-only">Toggle Sidebar</span>
+    <span class="sr-only">{{ $t("global.toggle_sidebar") }}</span>
   </Button>
 </template>

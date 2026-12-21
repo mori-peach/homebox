@@ -568,11 +568,11 @@
                     "location_path": "Location Path",
                     "id": "ID",
                     "no_compatible": "No compatible data sources for this format",
-                "fixed_value": "Fixed value…",
-                "fixed_value_option": "Fixed value",
-                "fixed_value_hint": "Printed as typed on every label",
-                "digits_only": "Digits only",
-                "density_warning": "About {dots} printer dots per bar at {dpi} dpi; a barcode needs at least {min} to scan reliably. Widen it or choose a shorter data source."
+                    "fixed_value": "Fixed value…",
+                    "fixed_value_option": "Fixed value",
+                    "fixed_value_hint": "Printed as typed on every label",
+                    "digits_only": "Digits only",
+                    "density_warning": "About {dots} printer dots per bar at {dpi} dpi; a barcode needs at least {min} to scan reliably. Widen it or choose a shorter data source."
                 },
                 "properties": {
                     "title": "Properties",
@@ -594,9 +594,9 @@
                     "entity_fields": "Fields",
                     "link_fields": "Links",
                     "barcode_format": "Format",
-                "barcode_source": "Data source",
-                "barcode_value": "Value",
-                "common_fields": "Common Fields"
+                    "barcode_source": "Data source",
+                    "barcode_value": "Value",
+                    "common_fields": "Common Fields"
                 },
                 "settings": {
                     "title": "Template Settings",
@@ -871,7 +871,9 @@
         "welcome": "Welcome, { username }",
         "yes": "Yes",
         "default": "Default",
-        "remove": "Remove"
+        "remove": "Remove",
+        "more": "More",
+        "toggle_sidebar": "Toggle Sidebar"
     },
     "home": {
         "quick_statistics": "Quick Statistics",
@@ -1252,7 +1254,8 @@
                 "sheet_count_one": "1 sheet",
                 "sheet_count_many": "{count} sheets",
                 "action_download_pdf_one": "Download PDF, 1 sheet",
-                "action_download_pdf_many": "Download PDF, {count} sheets"
+                "action_download_pdf_many": "Download PDF, {count} sheets",
+                "paper_letter": "Letter (8.5 × 11 in)"
             },
             "subtitle": "{count} total · {shared} shared with the collection",
             "new_template": "New template",

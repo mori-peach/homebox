@@ -871,7 +871,9 @@
         "welcome": "欢迎，{username}",
         "yes": "是",
         "default": "默认",
-        "remove": "移除"
+        "remove": "移除",
+        "more": "更多",
+        "toggle_sidebar": "切换侧栏"
     },
     "home": {
         "quick_statistics": "快速统计",
@@ -1252,7 +1254,8 @@
                 "sheet_count_one": "1 张平张",
                 "sheet_count_many": "{count} 张平张",
                 "action_download_pdf_one": "下载 PDF（1 张平张）",
-                "action_download_pdf_many": "下载 PDF（{count} 张平张）"
+                "action_download_pdf_many": "下载 PDF（{count} 张平张）",
+                "paper_letter": "Letter（美式信纸）"
             },
             "subtitle": "共 {count} 项 · {shared} 个与集合共享",
             "new_template": "新建模板",

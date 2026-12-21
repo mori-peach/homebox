@@ -51,7 +51,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
           class="absolute top-3 right-3 p-1 transition-colors rounded-md hover:bg-secondary"
         >
           <X class="w-4 h-4" />
-          <span class="sr-only">Close</span>
+          <span class="sr-only">{{ $t("global.close") }}</span>
         </DialogClose>
       </DialogContent>
     </DialogOverlay>

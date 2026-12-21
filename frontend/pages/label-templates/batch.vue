@@ -540,7 +540,7 @@
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Letter">Letter</SelectItem>
+                  <SelectItem value="Letter">{{ $t("pages.label_templates.batch.paper_letter") }}</SelectItem>
                   <SelectItem value="A4">A4</SelectItem>
                 </SelectContent>
               </Select>
