@@ -7,12 +7,13 @@ import (
 	"github.com/sysadminsmedia/homebox/backend/internal/data/repo"
 )
 
-const defaultLocationGarage = "Garage"
+const defaultLocationGarage = "车库"
 
 // ensureDefaultEntityTypes guarantees a freshly created group has the two
-// baseline entity types ("Item" and "Location"). The frontend create dialogs
-// require selecting an existing type, so without these a brand-new group can't
-// create items or locations at all. GetDefault creates each type if missing.
+// baseline entity types ("global.item" and "global.location"). The frontend
+// create dialogs require selecting an existing type, so without these a
+// brand-new group can't create items or locations at all. GetDefault creates
+// each type if missing.
 func ensureDefaultEntityTypes(ctx context.Context, repos *repo.AllRepos, gid uuid.UUID) error {
 	for _, isLocation := range []bool{false, true} {
 		if _, err := repos.EntityTypes.GetDefault(ctx, gid, isLocation); err != nil {
@@ -22,31 +23,33 @@ func ensureDefaultEntityTypes(ctx context.Context, repos *repo.AllRepos, gid uui
 	return nil
 }
 
+// 注册时写入数据库的默认位置/标签。fork 面向中文部署，直接使用中文名；
+// 上游此处为英文，同步上游时注意本文件的取舍。
 func defaultLocations() []repo.EntityCreate {
 	return []repo.EntityCreate{
 		{
-			Name: "Living Room",
+			Name: "客厅",
 		},
 		{
 			Name: defaultLocationGarage,
 		},
 		{
-			Name: "Kitchen",
+			Name: "厨房",
 		},
 		{
-			Name: "Bedroom",
+			Name: "卧室",
 		},
 		{
-			Name: "Bathroom",
+			Name: "卫浴",
 		},
 		{
-			Name: "Office",
+			Name: "书房",
 		},
 		{
-			Name: "Attic",
+			Name: "阁楼",
 		},
 		{
-			Name: "Basement",
+			Name: "地下室",
 		},
 	}
 }
@@ -54,22 +57,22 @@ func defaultLocations() []repo.EntityCreate {
 func defaultTags() []repo.TagCreate {
 	return []repo.TagCreate{
 		{
-			Name: "Appliances",
+			Name: "家电",
 		},
 		{
-			Name: "IOT",
+			Name: "智能设备",
 		},
 		{
-			Name: "Electronics",
+			Name: "电子产品",
 		},
 		{
-			Name: "Servers",
+			Name: "服务器",
 		},
 		{
-			Name: "General",
+			Name: "通用",
 		},
 		{
-			Name: "Important",
+			Name: "重要",
 		},
 	}
 }
