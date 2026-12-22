@@ -86,15 +86,17 @@ ENV HBOX_LABEL_MAKER_REGULAR_FONT_PATH=/app/fonts/NotoSansSC-Regular.ttf
 ENV HBOX_LABEL_MAKER_BOLD_FONT_PATH=/app/fonts/NotoSansSC-Regular.ttf
 
 # Install necessary runtime dependencies
-# 国内网络：apk 换清华镜像；从 jsdelivr 下载中文字体，构建失败显式暴露而非静默缺字
+# 国内网络：apk 换清华镜像
+# 中文字体不在容器内下载（jsdelivr 在构建容器内不稳定，2026-12-21 笔记本实施两次 wget 中断），
+# 改为构建前在宿主机预下载到构建上下文 fonts/ 目录，由下方 COPY 注入
 RUN sed -i 's|https://dl-cdn.alpinelinux.org|https://mirrors.tuna.tsinghua.edu.cn|g' /etc/apk/repositories && \
     apk --no-cache add ca-certificates wget mosquitto-clients && \
-    mkdir -p /app/fonts && \
-    wget --tries=3 --timeout=30 -q -O /app/fonts/NotoSansSC-Regular.ttf "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf" && \
     if [ "$TARGETARCH" != "arm" ] || [ "$TARGETARCH" != "riscv64" ]; then apk --no-cache add libwebp libavif libheif libjxl; fi
 
 # Create application directory and copy over built Go binary
-RUN mkdir /app
+RUN mkdir -p /app
+# 中文字体由构建上下文注入；构建上下文缺失该文件时 docker build 直接报错，不会静默缺字
+COPY fonts/NotoSansSC-Regular.ttf /app/fonts/NotoSansSC-Regular.ttf
 COPY --from=builder /go/bin/api /app
 RUN chmod +x /app/api
 

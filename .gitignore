@@ -1,6 +1,8 @@
 # Project Specific
 backend/.data/*
 config.yml
+# 中文字体为构建期从 CDN 预下载的产物（17.7MB），只在构建机上存在，不入库
+fonts/
 homebox.db
 homebox.db-journal
 homebox.db-shm
