@@ -13,6 +13,7 @@ import (
 	"image/png"
 	"math"
 	"net/url"
+	"os"
 	"regexp"
 	"strconv"
 	"strings"
@@ -23,6 +24,7 @@ import (
 	"github.com/golang/freetype/truetype"
 	"github.com/google/uuid"
 	"github.com/rs/zerolog/log"
+	"github.com/sysadminsmedia/homebox/backend/internal/sys/config"
 	"golang.org/x/image/font"
 	"golang.org/x/image/font/gofont/gobold"
 	"golang.org/x/image/font/gofont/goregular"
@@ -121,14 +123,17 @@ type TemplateRenderer struct {
 	boldFont    *truetype.Font
 }
 
-// NewTemplateRenderer creates a new template renderer
-func NewTemplateRenderer() (*TemplateRenderer, error) {
-	regularFont, err := truetype.Parse(goregular.TTF)
+// NewTemplateRenderer creates a new template renderer. cfg 使
+// HBOX_LABEL_MAKER_*_FONT_PATH 配置的字体同样作用于模板渲染——内置 Go 字体
+// 无 CJK 字形，不透传配置时中文一律渲染成 notdef 方框（预览 / 打印 / 导出
+// 全走本构造）。
+func NewTemplateRenderer(cfg *config.Config) (*TemplateRenderer, error) {
+	regularFont, err := fontFor(cfg, FontTypeRegular, goregular.TTF)
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse regular font: %w", err)
 	}
 
-	boldFont, err := truetype.Parse(gobold.TTF)
+	boldFont, err := fontFor(cfg, FontTypeBold, gobold.TTF)
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse bold font: %w", err)
 	}
@@ -137,6 +142,39 @@ func NewTemplateRenderer() (*TemplateRenderer, error) {
 		regularFont: regularFont,
 		boldFont:    boldFont,
 	}, nil
+}
+
+// fontFor 优先加载 cfg 配置的字体路径；未配置时回退到随包分发的 Go 字体，
+// 保持上游无配置时的行为不变。文件读取失败记日志并回退（保证渲染可用）；
+// 文件存在但解析失败同样回退并记 error 日志，不静默吞掉。
+func fontFor(cfg *config.Config, fontType FontType, fallback []byte) (*truetype.Font, error) {
+	if cfg == nil {
+		return truetype.Parse(fallback)
+	}
+
+	var fontPath *string
+	if fontType == FontTypeRegular {
+		fontPath = cfg.LabelMaker.RegularFontPath
+	} else {
+		fontPath = cfg.LabelMaker.BoldFontPath
+	}
+	if fontPath == nil || *fontPath == "" {
+		return truetype.Parse(fallback)
+	}
+
+	data, err := os.ReadFile(*fontPath)
+	if err != nil {
+		log.Error().Err(err).Str("path", *fontPath).Msg("template renderer could not read configured font, falling back to bundled font")
+		return truetype.Parse(fallback)
+	}
+
+	font, err := truetype.Parse(data)
+	if err != nil {
+		log.Error().Err(err).Str("path", *fontPath).Msg("template renderer could not parse configured font, falling back to bundled font")
+		return truetype.Parse(fallback)
+	}
+
+	return font, nil
 }
 
 // mmToPixels converts millimeters to pixels at the given DPI

@@ -189,6 +189,32 @@ func TestLoadFont_CJKRendering(t *testing.T) {
 	}
 }
 
+// 回归：模板渲染器必须透传 HBOX_LABEL_MAKER_*_FONT_PATH 配置。内置 Go 字体
+// 无 CJK 字形，配置不生效时预览 / 打印 / 导出的中文会渲染成 notdef 方框。
+func TestNewTemplateRenderer_UsesConfiguredFont(t *testing.T) {
+	fontPath := filepath.Join("testdata", "NotoSansKR-VF.ttf")
+	if _, err := os.Stat(fontPath); os.IsNotExist(err) {
+		t.Skipf("Font file not found: %s", fontPath)
+	}
+
+	cfg := &config.Config{
+		LabelMaker: config.LabelMakerConf{
+			RegularFontPath: &fontPath,
+		},
+	}
+
+	renderer, err := NewTemplateRenderer(cfg)
+	require.NoError(t, err)
+	for _, r := range "中文" {
+		assert.NotZero(t, renderer.regularFont.Index(r), "configured font should render CJK rune %q", r)
+	}
+
+	// 无配置时保持上游行为：回退内置 Go 字体（CJK 必为 notdef）
+	defaultRenderer, err := NewTemplateRenderer(nil)
+	require.NoError(t, err)
+	assert.Zero(t, defaultRenderer.regularFont.Index('中'), "bundled font must stay CJK-free")
+}
+
 func TestSplitCommandTemplate(t *testing.T) {
 	tests := []struct {
 		name string

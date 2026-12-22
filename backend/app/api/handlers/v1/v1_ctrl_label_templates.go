@@ -190,7 +190,7 @@ func (ctrl *V1Controller) HandleLabelTemplatesPreview() errchain.HandlerFunc {
 			return err
 		}
 
-		renderer, err := labelmaker.NewTemplateRenderer()
+		renderer, err := labelmaker.NewTemplateRenderer(ctrl.config)
 		if err != nil {
 			return err
 		}
@@ -262,7 +262,7 @@ func (ctrl *V1Controller) HandleLabelTemplatesRender() errchain.HandlerFunc {
 			return err
 		}
 
-		renderer, err := labelmaker.NewTemplateRenderer()
+		renderer, err := labelmaker.NewTemplateRenderer(ctrl.config)
 		if err != nil {
 			return err
 		}
@@ -640,7 +640,7 @@ func (ctrl *V1Controller) HandleLabelTemplatesPrint() errchain.HandlerFunc {
 		}
 
 		// Create renderer
-		renderer, err := labelmaker.NewTemplateRenderer()
+		renderer, err := labelmaker.NewTemplateRenderer(ctrl.config)
 		if err != nil {
 			return err
 		}
@@ -768,7 +768,7 @@ func (ctrl *V1Controller) HandleLabelTemplatesRenderAssets() errchain.HandlerFun
 			return err
 		}
 
-		renderer, err := labelmaker.NewTemplateRenderer()
+		renderer, err := labelmaker.NewTemplateRenderer(ctrl.config)
 		if err != nil {
 			return err
 		}
@@ -877,7 +877,7 @@ func (ctrl *V1Controller) HandleLabelTemplatesRenderLocations() errchain.Handler
 			return err
 		}
 
-		renderer, err := labelmaker.NewTemplateRenderer()
+		renderer, err := labelmaker.NewTemplateRenderer(ctrl.config)
 		if err != nil {
 			return err
 		}
@@ -1003,7 +1003,7 @@ func (ctrl *V1Controller) HandleLabelTemplatesPrintLocations() errchain.HandlerF
 		}
 
 		// Create renderer
-		renderer, err := labelmaker.NewTemplateRenderer()
+		renderer, err := labelmaker.NewTemplateRenderer(ctrl.config)
 		if err != nil {
 			return err
 		}
